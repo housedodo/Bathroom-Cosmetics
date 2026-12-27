@@ -25,8 +25,8 @@ const EN={'Ansikte':'Face',
 'Kunde inte hämta':'Couldn\'t load',
 'Kunde inte öppna skåpet':'Couldn\'t open the cabinet',
 'okänt fel':'unknown error',
-'Visa alla':'Show all',
-'{} att slänga':'{} to throw out',
+'Öppnade':'Opened','Oöppnade':'Unopened','Uppdatera':'Update',
+'{} att slänga':'{} to toss',
 '{} % kvar':'{} % left',
 'Släng':'Toss',
 'Snart':'Soon',
@@ -136,7 +136,7 @@ const dec=n=>String(n).replace('.',lang==='en'?'.':',');
 const COLORS=['#ff9db5','#ffc08a','#ffe08a','#a6dcc4','#a3c9f7','#cbb2f2','#f07f96','#e6bd9e'];
 const SHELVES=['Ansikte','Smink och doft','Hår och kropp'];
 const PAO=[3,6,9,12,18,24,30,36];
-const ICONS={x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 4v16M4 12h16"/>',menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',brush:'<path d="M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 2 9 1 10-1"/>',camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',out:'<path d="M8 16L17 7M9 7h8v8"/>',back:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5"/>',
+const ICONS={x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 4v16M4 12h16"/>',menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',brush:'<path d="M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 2 9 1 10-1"/>',camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',out:'<path d="M8 16L17 7M9 7h8v8"/>',again:'<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>',back:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5"/>',
 heart:'<path d="M12 20C5 15 3 12 3 8.500a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-2 6.500-9 11.500z"/>',all:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',bars:'<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10 8v8M13 8v8M17 8v8"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 // name, shelf, typical months after opening, container shape, cap markup. Shapes share one 80 x 140 canvas.
@@ -187,7 +187,7 @@ const shopLink=(x,a)=>/^https?:\/\//i.test(a.u)?a.u:SHOPS[a.n]?google(x,SHOPS[a.
 // ---------- Data: the Worker's API, or a demo saved in this browser when the file is opened directly ----------
 const cloud=location.protocol!=='file:';
 const uuid=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-let me=null,items=[],onlyOld=false,undo=null,timer,pending=0,stale=false,version=0,named=true;
+let me=null,items=[],only='',undo=null,timer,pending=0,stale=false,version=0,named=true;
 // cur is the product in the open sheet, draft means it is not in the cabinet yet, typed holds text not saved yet
 let cur=null,draft=false,typed={},wait=0;
 const sample=()=>{const t=today(),m=(n,o=0)=>{const d=day(addM(t,-n));d.setDate(d.getDate()-o);return iso(d)};
@@ -207,6 +207,7 @@ const local={
 async function call(method,path,body){
  const blob=body instanceof Blob;
  const r=await fetch('/api/'+path,{method,redirect:'manual',signal:AbortSignal.timeout(20000),headers:body?{'Content-Type':blob?'image/jpeg':'application/json'}:{},body:!body?undefined:blob?body:JSON.stringify(body)});
+ const b=r.headers.get('X-Build');if(b)$('update').hidden=b===document.documentElement.dataset.build;
  if(r.type==='opaqueredirect'||r.status===401||r.status===403)throw new Error('SIGNED_OUT');
  if(!r.ok)throw new Error('fel '+r.status);
  return r}
@@ -242,17 +243,20 @@ const get=id=>items.find(x=>x.id===id);
 
 // ---------- The cabinet ----------
 function draw(){
- const live=items.filter(x=>!x.gone),old=live.filter(x=>state(x).s==='toss');if(!old.length)onlyOld=false;
- $('old').hidden=!old.length;$('old').textContent=onlyOld?T('Visa alla'):T('{} att slänga',old.length);$('old').setAttribute('aria-pressed',onlyOld);
- const show=onlyOld?old:live;
- $('cab').innerHTML=SHELVES.map((n,i)=>{const l=show.filter(x=>x.shelf==i);if(onlyOld&&!l.length)return'';
+ const live=items.filter(x=>!x.gone),kinds={open:live.filter(x=>x.opened),new:live.filter(x=>!x.opened),old:live.filter(x=>state(x).s==='toss')};
+ // Opened and unopened are only worth choosing between when there are some of each
+ const both=kinds.open.length&&kinds.new.length,chips=[...(both?[['open',T('Öppnade')],['new',T('Oöppnade')]]:[]),...(kinds.old.length?[['old',T('{} att slänga',kinds.old.length)]]:[])];
+ if(!chips.some(c=>c[0]===only))only='';
+ $('chips').innerHTML=chips.map(([k,t])=>`<button data-only="${k}" aria-pressed="${k===only}">${t}</button>`).join('');
+ const show=only?kinds[only]:live;
+ $('cab').innerHTML=SHELVES.map((n,i)=>{const l=show.filter(x=>x.shelf==i);if(only&&!l.length)return'';
   return `<section class="row" aria-label="${T(n)}">${l.map(x=>{const s=state(x);return `<button class="item" data-id="${esc(x.id)}" aria-label="${esc(x.name)}, ${T('{} % kvar',+x.left)}. ${s.t}">${s.s==='ok'?'':`<span class="flag ${s.s}">${s.s==='toss'?T('Släng'):T('Snart')}</span>`}${pic(x)}<span>${esc(x.name)}</span></button>`}).join('')}${!live.length&&i===1?'<p id="hint">'+T('Tomt här! Tryck på +')+'</p>':''}</section>`}).join('');
  const g=items.filter(x=>x.gone).sort((a,b)=>a.gone.on<b.gone.on?1:-1);
  $('bin').setAttribute('aria-label',T('Papperskorgen, {} produkter',g.length));
  $('bin').innerHTML=`<svg viewBox="0 0 78 100" aria-hidden="true"><path d="M8 26h62l-7 74H15z" fill="#a3c9f7"/><rect x="3" y="16" width="72" height="13" rx="6.500" fill="#7fb0ec"/><rect x="29" y="6" width="20" height="11" rx="5" fill="#7fb0ec"/><g transform="translate(39 58)"><g fill="#5c2a48"><circle cx="-9" r="3"/><circle cx="9" r="3"/></g><path d="M-5 5q5 6 10 0" stroke="#5c2a48" stroke-width="2.500" fill="none" stroke-linecap="round"/></g></svg>${g.length?`<b>${g.length}</b>`:''}`;
  $('trashIn').innerHTML=g.map(x=>`<div class="gone">${pic(x)}<b>${esc(x.name)}</b><button class="ico" data-back="${esc(x.id)}" aria-label="${T('Lägg tillbaka {}',esc(x.name))}">${ic('back')}</button><button class="ico" data-del="${esc(x.id)}" aria-label="${T('Ta bort {} för alltid',esc(x.name))}">${ic('x')}</button></div>`).join('')||`<p>${T('Tom!')}</p>`}
 
-$('old').onclick=()=>{onlyOld=!onlyOld;draw()};
+$('chips').onclick=e=>{const k=e.target.closest('[data-only]')?.dataset.only;if(k){only=only===k?'':k;draw();$('chips').querySelector(`[data-only=${k}]`)?.focus()}};
 $('cab').addEventListener('click',e=>{const x=get(e.target.closest('[data-id]')?.dataset.id);if(x)openSheet(x)});
 $('bin').onclick=()=>$('trash').showModal();
 $('trashIn').addEventListener('click',e=>{const b=e.target.closest('button'),x=b&&get(b.dataset.back||b.dataset.del);if(!x)return;
@@ -326,7 +330,7 @@ $('used').onclick=()=>gone('used');$('toss').onclick=()=>gone('tossed');
 $('keep').onclick=async()=>{$('keep').disabled=true;const x=tidy({...cur,name:cur.name||T(KINDS[cur.kind][0])});
  const good=await put(x);$('keep').disabled=false;
  if(!good){items=items.filter(y=>y.id!==x.id);draw();return}
- if(cur.id===x.id){draft=false;$('sheet').close()}onlyOld=false;draw();toast(T('På plats!'),()=>del(x))};
+ if(cur.id===x.id){draft=false;$('sheet').close()}only='';draw();toast(T('På plats!'),()=>del(x))};
 
 // ---------- Pictures ----------
 const shrink=f=>new Promise((done,no)=>{const u=URL.createObjectURL(f),i=new Image();
@@ -420,7 +424,7 @@ async function enter(){
 $('again').onclick=enter;
 $('out').onclick=()=>{if(cloud)location.href='/cdn-cgi/access/logout';else{try{localStorage.removeItem(KEY)}catch{}$('menu').close();refresh()}};
 for(const b of document.querySelectorAll('.ico[data-close]'))b.innerHTML=ic('x');
-$('menuB').innerHTML=ic('menu');$('add').innerHTML=ic('plus');$('lookB').innerHTML=ic('brush');$('photoL').insertAdjacentHTML('afterbegin',ic('camera'));
+$('menuB').innerHTML=ic('menu');$('update').insertAdjacentHTML('afterbegin',ic('again'));$('add').innerHTML=ic('plus');$('lookB').innerHTML=ic('brush');$('photoL').insertAdjacentHTML('afterbegin',ic('camera'));
 [['wScan','bars','Skanna','#ffe08a'],['wFind','find','Sök','#a3c9f7'],['wSelf','pen','Själv','#ffb3c6']].forEach(([i,n,t,c])=>{$(i).innerHTML=ic(n)+t;$(i).style.setProperty('--c',c)});
 if(cloud){
  const look=()=>{if(!document.hidden&&!$('app').hidden)refresh(true)};
@@ -436,6 +440,8 @@ document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]')?.d
 // Safari offers no way to do this from a button, so the button shows where to tap
 $('home').hidden=!cloud||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 $('home').onclick=()=>$('steps').hidden=!$('steps').hidden;
+// Shown when a newer version of the app is online. Waits for changes still being saved.
+$('update').onclick=async()=>{$('update').disabled=true;while(pending)await new Promise(r=>setTimeout(r,100));location.reload()};
 speak();
 enter();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js');

@@ -28,6 +28,7 @@
 		}
 	],
 	// Only used by "npm run dev" on your own computer
+	"version_metadata": { "binding": "VERSION" },
 	"access": {
 		"dev": {
 			"aud": "local",

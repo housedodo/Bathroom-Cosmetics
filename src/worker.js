@@ -48,13 +48,18 @@ export default {
     if (method !== 'GET' && request.headers.get('Origin') !== url.origin) return no(403, 'wrong origin');
     try {
       if (path.startsWith('/api/lookup/') && method === 'GET') return await lookup(url, env, json, reply);
-      if (path.startsWith('/api/')) return await api(request, env.DB, email, url, path, method);
+      if (path.startsWith('/api/')) {
+        // Lets open pages notice that a newer version of the app is online
+        const r = await api(request, env.DB, email, url, path, method);
+        r.headers.set('X-Build', env.VERSION.id);
+        return r;
+      }
     } catch (e) {
       console.error(e);
       return no(500, 'server error');
     }
     const file = method === 'GET' && Object.hasOwn(FILES, path) && FILES[path];
-    return file ? reply(file[0], 200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' }) : no(404, 'not found');
+    return file ? reply(path === '/' ? file[0].replace('data-build=""', `data-build="${env.VERSION.id}"`) : file[0], 200, { 'Content-Type': file[1], 'Cache-Control': file[2] || 'no-cache' }) : no(404, 'not found');
   },
 };
 

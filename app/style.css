@@ -18,9 +18,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stro
 .soft{background:var(--in);color:var(--ink)}
 .bad{color:var(--bad)}
 
-#old{align-self:center;background:var(--badbg);color:var(--bad);font-weight:800;border-radius:24px;padding:10px 22px;min-height:46px;margin-bottom:14px}
-#old[aria-pressed=true]{background:var(--bad);color:var(--sheet)}
-
+.pills,#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.pills:not(:has(button:not([hidden]))){display:none}.pills{margin-bottom:16px}
+.pills button{min-height:44px;border-radius:22px;padding:8px 13px;font-size:15px;font-weight:800;background:var(--white)}#chips [data-only=old]{background:var(--badbg);color:var(--bad)}#chips [aria-pressed=true]{background:var(--ink);color:var(--sheet)}#chips [data-only=old][aria-pressed=true]{background:var(--bad);color:var(--sheet)}
+#update{background:var(--butter);display:flex;align-items:center;gap:6px}#update svg{width:18px;height:18px}
 header{margin-bottom:18px}.unit{position:relative}
 .cab{background:var(--in);border:12px solid var(--white);border-radius:30px;overflow:hidden;box-shadow:0 8px 0 var(--line);padding-top:8px}
 .door{display:none}
