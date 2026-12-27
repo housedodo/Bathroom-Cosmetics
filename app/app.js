@@ -26,7 +26,7 @@ const EN={'Ansikte':'Face',
 'Kunde inte öppna skåpet':'Couldn\'t open the cabinet',
 'okänt fel':'unknown error',
 'Öppnade':'Opened','Oöppnade':'Unopened','Uppdatera':'Update',
-'{} att slänga':'{} to toss',
+'Släng {}':'Toss {}','Välj typ':'Choose type','Inget här':'Nothing here',
 '{} % kvar':'{} % left',
 'Släng':'Toss',
 'Snart':'Soon',
@@ -119,16 +119,16 @@ const EN={'Ansikte':'Face',
 'Välj Lägg till på hemskärmen':'Choose Add to Home Screen',
 'Ansiktskräm':'Face cream',
 'Serum':'Serum',
-'Rengöring eller toner':'Cleanser or toner',
+'Rengöring':'Cleanser',
 'Solskydd':'Sunscreen',
 'Mascara':'Mascara',
 'Läppstift':'Lipstick',
 'Foundation':'Foundation',
-'Puder eller rouge':'Powder or blush',
+'Puder':'Powder',
 'Parfym':'Perfume',
 'Handkräm':'Hand cream',
-'Schampo eller balsam':'Shampoo or conditioner',
-'Kroppslotion eller duschkräm':'Body lotion or shower cream',
+'Schampo':'Shampoo',
+'Kroppslotion':'Body lotion',
 'Deodorant':'Deodorant'};
 let lang='sv';try{if(localStorage.getItem('lang')==='en')lang='en'}catch{}
 const T=(s,v)=>((lang==='en'&&EN[s])||s.replace('*','')).replace('{}',()=>v);
@@ -136,23 +136,23 @@ const dec=n=>String(n).replace('.',lang==='en'?'.':',');
 const COLORS=['#ff9db5','#ffc08a','#ffe08a','#a6dcc4','#a3c9f7','#cbb2f2','#f07f96','#e6bd9e'];
 const SHELVES=['Ansikte','Smink och doft','Hår och kropp'];
 const PAO=[3,6,9,12,18,24,30,36];
-const ICONS={x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 4v16M4 12h16"/>',menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',brush:'<path d="M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 2 9 1 10-1"/>',camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',out:'<path d="M8 16L17 7M9 7h8v8"/>',again:'<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>',back:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5"/>',
+const ICONS={x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 4v16M4 12h16"/>',menu:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/>',brush:'<path d="M14 4l6 6-8 8-6-6zM6 12c-3 1-2 5-4 7 4 2 9 1 10-1"/>',camera:'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.500"/>',out:'<path d="M8 16L17 7M9 7h8v8"/>',jar:'<rect x="6" y="3" width="12" height="5" rx="1.500"/><path d="M7 8h10a3 3 0 0 1 2 3v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-7a3 3 0 0 1 2-3zM5 14h14"/>',again:'<path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/>',back:'<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 5 5"/>',
 heart:'<path d="M12 20C5 15 3 12 3 8.500a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-2 6.500-9 11.500z"/>',all:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',bars:'<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M10 8v8M13 8v8M17 8v8"/>',find:'<circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/>',pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 // name, shelf, typical months after opening, container shape, cap markup. Shapes share one 80 x 140 canvas.
 const KINDS={
  cream:['Ansiktskräm',0,12,'M10 104q0-8 8-8h44q8 0 8 8v28q0 8-8 8H18q-8 0-8-8z','<rect x="8" y="80" width="64" height="18" rx="4"/>'],
  serum:['Serum',0,6,'M22 86q0-9 9-9h18q9 0 9 9v46q0 8-8 8H30q-8 0-8-8z','<rect x="30" y="58" width="20" height="19" rx="2"/><rect x="33" y="32" width="14" height="30" rx="7"/>'],
- cleanser:['Rengöring eller toner',0,12,'M16 56q0-12 12-12h24q12 0 12 12v76q0 8-8 8H24q-8 0-8-8z','<rect x="28" y="26" width="24" height="18" rx="3"/>'],
+ cleanser:['Rengöring',0,12,'M16 56q0-12 12-12h24q12 0 12 12v76q0 8-8 8H24q-8 0-8-8z','<rect x="28" y="26" width="24" height="18" rx="3"/>'],
  sun:['Solskydd',0,12,'M18 34h44l-6 84H24z','<rect x="26" y="118" width="28" height="22" rx="3"/><rect x="16" y="26" width="48" height="9" rx="2"/>'],
  mascara:['Mascara',1,6,'M30 80h20v54q0 6-6 6h-8q-6 0-6-6z','<path d="M30 80V30q0-8 8-8h4q8 0 8 8v50z"/>'],
  lipstick:['Läppstift',1,24,'M31 82V56q2-12 18-16v42z','<rect x="29" y="82" width="22" height="16"/><rect x="25" y="97" width="30" height="43" rx="3"/>'],
  foundation:['Foundation',1,12,'M20 74q0-8 8-8h24q8 0 8 8v60q0 6-6 6H26q-6 0-6-6z','<rect x="29" y="34" width="22" height="32" rx="3"/>'],
- powder:['Puder eller rouge',1,24,'M8 108a32 32 0 0 1 64 0 32 32 0 0 1-64 0z','<rect x="33" y="70" width="14" height="9" rx="3"/>'],
+ powder:['Puder',1,24,'M8 108a32 32 0 0 1 64 0 32 32 0 0 1-64 0z','<rect x="33" y="70" width="14" height="9" rx="3"/>'],
  perfume:['Parfym',1,36,'M12 80q0-8 8-8h40q8 0 8 8v52q0 8-8 8H20q-8 0-8-8z','<rect x="34" y="62" width="12" height="10"/><rect x="27" y="42" width="26" height="22" rx="3"/>'],
  hand:['Handkräm',2,12,'M18 44h44l-6 76H24z','<rect x="27" y="120" width="26" height="20" rx="3"/><rect x="16" y="36" width="48" height="9" rx="2"/>'],
- shampoo:['Schampo eller balsam',2,12,'M16 64q0-14 14-14h20q14 0 14 14v68q0 8-8 8H24q-8 0-8-8z','<rect x="29" y="32" width="22" height="18" rx="3"/>'],
- lotion:['Kroppslotion eller duschkräm',2,12,'M15 66q0-12 12-12h26q12 0 12 12v66q0 8-8 8H23q-8 0-8-8z','<rect x="33" y="44" width="14" height="10"/><rect x="37" y="28" width="6" height="17"/><path d="M20 26q0-7 7-7h22q5 0 5 5v6H20z"/>'],
+ shampoo:['Schampo',2,12,'M16 64q0-14 14-14h20q14 0 14 14v68q0 8-8 8H24q-8 0-8-8z','<rect x="29" y="32" width="22" height="18" rx="3"/>'],
+ lotion:['Kroppslotion',2,12,'M15 66q0-12 12-12h26q12 0 12 12v66q0 8-8 8H23q-8 0-8-8z','<rect x="33" y="44" width="14" height="10"/><rect x="37" y="28" width="6" height="17"/><path d="M20 26q0-7 7-7h22q5 0 5 5v6H20z"/>'],
  deo:['Deodorant',2,12,'M22 58q0-8 8-8h20q8 0 8 8v74q0 8-8 8H30q-8 0-8-8z','<path d="M24 50V34q0-8 8-8h16q8 0 8 8v16z"/>']};
 // Where each container's face sits, and how big it is
 const FACE={cream:[118,1],serum:[112,.8],cleanser:[98,1],sun:[78,1],mascara:[112,.5],lipstick:[121,.72],foundation:[106,.95],powder:[110,1.15],perfume:[108,1.1],hand:[84,1],shampoo:[100,1],lotion:[102,1],deo:[98,.85]};
@@ -187,7 +187,7 @@ const shopLink=(x,a)=>/^https?:\/\//i.test(a.u)?a.u:SHOPS[a.n]?google(x,SHOPS[a.
 // ---------- Data: the Worker's API, or a demo saved in this browser when the file is opened directly ----------
 const cloud=location.protocol!=='file:';
 const uuid=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-let me=null,items=[],only='',undo=null,timer,pending=0,stale=false,version=0,named=true;
+let me=null,items=[],only='',type='',picking=false,undo=null,timer,pending=0,stale=false,version=0,named=true;
 // cur is the product in the open sheet, draft means it is not in the cabinet yet, typed holds text not saved yet
 let cur=null,draft=false,typed={},wait=0;
 const sample=()=>{const t=today(),m=(n,o=0)=>{const d=day(addM(t,-n));d.setDate(d.getDate()-o);return iso(d)};
@@ -242,20 +242,28 @@ $('toast').lastChild.onclick=()=>{const f=undo;$('toast').hidden=true;f?.()};
 const get=id=>items.find(x=>x.id===id);
 
 // ---------- The cabinet ----------
+// One type to choose, drawn with its name
+const shape=(k,on,color)=>`<button data-k="${k}" aria-pressed="${on}">${art({kind:k,color,left:70})}<span>${T(KINDS[k][0])}</span></button>`;
 function draw(){
  const live=items.filter(x=>!x.gone),kinds={open:live.filter(x=>x.opened),new:live.filter(x=>!x.opened),old:live.filter(x=>state(x).s==='toss')};
  // Opened and unopened are only worth choosing between when there are some of each
- const both=kinds.open.length&&kinds.new.length,chips=[...(both?[['open',T('Öppnade')],['new',T('Oöppnade')]]:[]),...(kinds.old.length?[['old',T('{} att slänga',kinds.old.length)]]:[])];
+ const both=kinds.open.length&&kinds.new.length,chips=[...(both?[['open',T('Öppnade')],['new',T('Oöppnade')]]:[]),...(kinds.old.length?[['old',T('Släng {}',kinds.old.length)]]:[])];
  if(!chips.some(c=>c[0]===only))only='';
  $('chips').innerHTML=chips.map(([k,t])=>`<button data-only="${k}" aria-pressed="${k===only}">${t}</button>`).join('');
- const show=only?kinds[only]:live;
- $('cab').innerHTML=SHELVES.map((n,i)=>{const l=show.filter(x=>x.shelf==i);if(only&&!l.length)return'';
-  return `<section class="row" aria-label="${T(n)}">${l.map(x=>{const s=state(x);return `<button class="item" data-id="${esc(x.id)}" aria-label="${esc(x.name)}, ${T('{} % kvar',+x.left)}. ${s.t}">${s.s==='ok'?'':`<span class="flag ${s.s}">${s.s==='toss'?T('Släng'):T('Snart')}</span>`}${pic(x)}<span>${esc(x.name)}</span></button>`}).join('')}${!live.length&&i===1?'<p id="hint">'+T('Tomt här! Tryck på +')+'</p>':''}</section>`}).join('');
+ // The type is saved apart from the name, so renamed products are still found
+ const have=Object.keys(KINDS).filter(k=>live.some(x=>x.kind===k));if(have.length<2)picking=false;if(!picking||!have.includes(type))type='';
+ $('typeB').hidden=have.length<2;$('typeB').setAttribute('aria-expanded',picking);
+ $('types').hidden=!picking;if(picking){const at=$('types').scrollLeft;$('types').innerHTML=have.map(k=>shape(k,k===type,live.find(x=>x.kind===k).color)).join('');$('types').scrollLeft=at}
+ const show=(only?kinds[only]:live).filter(x=>!type||x.kind===type);
+ $('cab').innerHTML=SHELVES.map((n,i)=>{const l=show.filter(x=>x.shelf==i);if((only||type)&&!l.length)return'';
+  return `<section class="row" aria-label="${T(n)}">${l.map(x=>{const s=state(x);return `<button class="item" data-id="${esc(x.id)}" aria-label="${esc(x.name)}, ${T('{} % kvar',+x.left)}. ${s.t}">${s.s==='ok'?'':`<span class="flag ${s.s}">${s.s==='toss'?T('Släng'):T('Snart')}</span>`}${pic(x)}<span>${esc(x.name)}</span></button>`}).join('')}${!live.length&&i===1?'<p id="hint">'+T('Tomt här! Tryck på +')+'</p>':''}</section>`}).join('')||`<p id="none">${T('Inget här')}</p>`;
  const g=items.filter(x=>x.gone).sort((a,b)=>a.gone.on<b.gone.on?1:-1);
  $('bin').setAttribute('aria-label',T('Papperskorgen, {} produkter',g.length));
  $('bin').innerHTML=`<svg viewBox="0 0 78 100" aria-hidden="true"><path d="M8 26h62l-7 74H15z" fill="#a3c9f7"/><rect x="3" y="16" width="72" height="13" rx="6.500" fill="#7fb0ec"/><rect x="29" y="6" width="20" height="11" rx="5" fill="#7fb0ec"/><g transform="translate(39 58)"><g fill="#5c2a48"><circle cx="-9" r="3"/><circle cx="9" r="3"/></g><path d="M-5 5q5 6 10 0" stroke="#5c2a48" stroke-width="2.500" fill="none" stroke-linecap="round"/></g></svg>${g.length?`<b>${g.length}</b>`:''}`;
  $('trashIn').innerHTML=g.map(x=>`<div class="gone">${pic(x)}<b>${esc(x.name)}</b><button class="ico" data-back="${esc(x.id)}" aria-label="${T('Lägg tillbaka {}',esc(x.name))}">${ic('back')}</button><button class="ico" data-del="${esc(x.id)}" aria-label="${T('Ta bort {} för alltid',esc(x.name))}">${ic('x')}</button></div>`).join('')||`<p>${T('Tom!')}</p>`}
 
+$('typeB').onclick=()=>{picking=!picking;draw()};
+$('types').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(k){type=type===k?'':k;draw();$('types').querySelector(`[data-k=${k}]`)?.focus({preventScroll:true})}};
 $('chips').onclick=e=>{const k=e.target.closest('[data-only]')?.dataset.only;if(k){only=only===k?'':k;draw();$('chips').querySelector(`[data-only=${k}]`)?.focus()}};
 $('cab').addEventListener('click',e=>{const x=get(e.target.closest('[data-id]')?.dataset.id);if(x)openSheet(x)});
 $('bin').onclick=()=>$('trash').showModal();
@@ -282,7 +290,7 @@ function paint(){const x=cur,s=state(x);
  $('dBought').innerHTML=tile(x.bought,'+');$('dOpened').innerHTML=tile(x.opened,'+');$('dPao').innerHTML=`${+x.pao}<small>${T('månader')}</small>`;$('dBest').innerHTML=tile(x.best,'+');
  for(const k of['bought','opened','best'])if($(k)!==document.activeElement||!$(k).value)$(k).value=x[k]||'';
  $('bought').max=$('opened').max=today();$('pao').value=x.pao;$('bestL').hidden=!x.best;$('paoL').hidden=false;
- $('kinds').innerHTML=Object.entries(KINDS).map(([k,v])=>`<button data-k="${k}" aria-label="${T(v[0])}" aria-pressed="${k===x.kind}">${art({...x,kind:k,photo:'',left:70,opened:'',best:'',bought:''})}</button>`).join('');
+ $('kinds').innerHTML=Object.keys(KINDS).map(k=>shape(k,k===x.kind,x.color)).join('');
  $('dots').innerHTML=COLORS.map((c,i)=>`<button data-o="${i}" style="--c:${c}" aria-label="${T('Färg {}',i+1)}" aria-pressed="${i==x.color}"></button>`).join('')+(x.photo?'<button class="soft" id="noPic">'+T('Ta bort bilden')+'</button>':'');
  $('lookB').setAttribute('aria-expanded',!$('look').hidden);$('cheap').href=google(x,'','&tbm=shop');$('toss').classList.toggle('hot',s.s==='toss');
  $('name').placeholder=T(KINDS[x.kind]?.[0]||'Namn')}
@@ -296,7 +304,7 @@ $('stage').addEventListener('pointerup',()=>{if(on){on=false;if(cur.left!==from)
 $('stage').addEventListener('pointercancel',()=>{if(on){on=false;cur.left=from;level()}})}
 $('stage').onkeydown=e=>{const d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5,Home:-100,End:100}[e.key];if(d){e.preventDefault();set({left:Math.max(0,Math.min(100,cur.left+d))})}};
 
-$('lookB').onclick=()=>{$('look').hidden=!$('look').hidden;paint()};
+$('lookB').onclick=()=>{$('look').hidden=!$('look').hidden;paint();if(!$('look').hidden)$('kinds').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})};
 $('kinds').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const at=$('kinds').scrollLeft;set({kind:k,shelf:KINDS[k][1],pao:KINDS[k][2]});$('kinds').scrollLeft=at};
 $('dots').onclick=e=>{const o=e.target.dataset.o;if(o!==undefined)set({color:+o});else if(e.target.id==='noPic')set({photo:''})};
 $('name').oninput=()=>{const n=$('name').value.trim();if(n||draft)later({name:n})};
@@ -330,7 +338,7 @@ $('used').onclick=()=>gone('used');$('toss').onclick=()=>gone('tossed');
 $('keep').onclick=async()=>{$('keep').disabled=true;const x=tidy({...cur,name:cur.name||T(KINDS[cur.kind][0])});
  const good=await put(x);$('keep').disabled=false;
  if(!good){items=items.filter(y=>y.id!==x.id);draw();return}
- if(cur.id===x.id){draft=false;$('sheet').close()}only='';draw();toast(T('På plats!'),()=>del(x))};
+ if(cur.id===x.id){draft=false;$('sheet').close()}only='';picking=false;draw();toast(T('På plats!'),()=>del(x))};
 
 // ---------- Pictures ----------
 const shrink=f=>new Promise((done,no)=>{const u=URL.createObjectURL(f),i=new Image();
@@ -424,7 +432,7 @@ async function enter(){
 $('again').onclick=enter;
 $('out').onclick=()=>{if(cloud)location.href='/cdn-cgi/access/logout';else{try{localStorage.removeItem(KEY)}catch{}$('menu').close();refresh()}};
 for(const b of document.querySelectorAll('.ico[data-close]'))b.innerHTML=ic('x');
-$('menuB').innerHTML=ic('menu');$('update').insertAdjacentHTML('afterbegin',ic('again'));$('add').innerHTML=ic('plus');$('lookB').innerHTML=ic('brush');$('photoL').insertAdjacentHTML('afterbegin',ic('camera'));
+$('menuB').innerHTML=ic('menu');$('typeB').innerHTML=ic('jar');$('update').insertAdjacentHTML('afterbegin',ic('again'));$('add').innerHTML=ic('plus');$('lookB').innerHTML=ic('brush');$('photoL').insertAdjacentHTML('afterbegin',ic('camera'));
 [['wScan','bars','Skanna','#ffe08a'],['wFind','find','Sök','#a3c9f7'],['wSelf','pen','Själv','#ffb3c6']].forEach(([i,n,t,c])=>{$(i).innerHTML=ic(n)+t;$(i).style.setProperty('--c',c)});
 if(cloud){
  const look=()=>{if(!document.hidden&&!$('app').hidden)refresh(true)};

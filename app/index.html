@@ -18,7 +18,8 @@
 <section id="stop" hidden><div><h1>Badrumsskåpet</h1><p id="stopMsg" role="alert"></p><button class="btn go" id="again">Försök igen</button></div></section>
 <main id="app" hidden>
 <header><h1>Badrumsskåpet</h1><button class="ico" id="add" aria-label="Lägg till produkt"></button><button class="ico" id="menuB" aria-label="Meny"></button></header>
-<div class="pills"><button id="update" hidden>Uppdatera</button><div id="chips" role="group" aria-label="Visa"></div></div>
+<div class="pills"><button id="update" hidden>Uppdatera</button><button id="typeB" aria-label="Välj typ" aria-expanded="false" hidden></button><div id="chips" role="group"></div></div>
+<div id="types" class="shapes" role="group" aria-label="Välj typ" hidden></div>
 <div class="unit"><div class="door l"><i></i></div><div class="cab" id="cab"></div><div class="door r"><i></i></div></div>
 <div class="sink">
 <svg viewBox="0 0 420 150" aria-hidden="true">
@@ -40,7 +41,7 @@
 <div id="stage" role="slider" tabindex="0" aria-label="Hur mycket är kvar" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div id="fig"></div><b id="knob"></b></div>
 <label class="ico" id="photoL"><span class="vh">Ta eller välj bild</span><input id="photo" type="file" accept="image/*"></label>
 </div>
-<div id="look" hidden><div id="kinds" role="group" aria-label="Form"></div><div id="dots" role="group" aria-label="Färg"></div></div>
+<div id="look" hidden><div id="kinds" class="shapes" role="group" aria-label="Form"></div><div id="dots" role="group" aria-label="Färg"></div></div>
 <input id="name" aria-label="Produktnamn" autocomplete="off" maxlength="80"><input id="brand" aria-label="Märke" placeholder="Märke" autocomplete="off" maxlength="60">
 <p id="mood"></p>
 <div id="days">
