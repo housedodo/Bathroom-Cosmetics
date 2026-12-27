@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Badrumsskåpet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd0dc">
+<link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png">
+<meta name="apple-mobile-web-app-title" content="Skåpet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="stop" hidden><div><h1>Badrumsskåpet</h1><p id="stopMsg" role="alert"></p><button class="btn go" id="again">Försök igen</button></div></section>
+<main id="app" hidden>
+<header><h1>Badrumsskåpet</h1><button class="ico" id="add" aria-label="Lägg till produkt"></button><button class="ico" id="menuB" aria-label="Meny"></button></header>
+<nav id="tabs" aria-label="Vems skåp"></nav>
+<button id="old" hidden></button>
+<div class="unit"><div class="door l"><i></i></div><div class="cab" id="cab"></div><div class="door r"><i></i></div></div>
+<div class="sink">
+<svg viewBox="0 0 420 150" aria-hidden="true">
+<path d="M58 28l-7 58M78 24v60" stroke-width="7" stroke-linecap="round" stroke="#8fb8f0"/><path d="M58 28l-7 58" stroke-width="7" stroke-linecap="round" stroke="#ff8fab"/><path d="M53 12l11 1-3 20-10-1zM73 8h11v20H73z" fill="#fff"/>
+<path d="M40 56h50l-5 42H45z" fill="#fff3c4"/><path d="M57 74a1 1 0 0 1 8 1 1 1 0 0 1 8-1q0 7-8 12-8-5-8-12z" fill="#ff8fab"/>
+<path d="M190 98V48q0-26 26-26t26 26v8h-15v-6q0-12-11-12t-11 12v48z" fill="#e6dcec"/><circle cx="168" cy="86" r="12" fill="#e6dcec"/><circle cx="264" cy="86" r="12" fill="#e6dcec"/>
+<rect x="322" y="80" width="58" height="19" rx="9.500" fill="#ffe08a"/><circle cx="334" cy="72" r="6" fill="#fff"/><circle cx="346" cy="65" r="9" fill="#fff"/><circle cx="359" cy="73" r="6" fill="#fff"/>
+<rect x="14" y="97" width="392" height="19" rx="9.500" fill="#fff"/><path d="M84 116h252q-8 34-46 34H130q-38 0-46-34z" fill="#fff"/><path d="M84 116h252l-3 9H87z" fill="#5c2a48" opacity=".1"/>
+<g fill="#5c2a48"><circle cx="196" cy="131" r="3"/><circle cx="224" cy="131" r="3"/></g><path d="M205 133q5 6 10 0" stroke="#5c2a48" stroke-width="2.500" fill="none" stroke-linecap="round"/><g fill="#ffb3c6"><circle cx="187" cy="137" r="5"/><circle cx="233" cy="137" r="5"/></g>
+</svg>
+<button id="bin"></button>
+</div>
+</main>
+
+<dialog id="sheet" aria-label="Produkt"><div class="in">
+<div class="top"><div id="whose" role="group" aria-label="Vems skåp"></div><button class="ico" data-close aria-label="Stäng"></button></div>
+<div id="stageBox">
+<button class="ico" id="lookB" aria-label="Ändra form och färg" aria-expanded="false"></button>
+<div id="stage" role="slider" tabindex="0" aria-label="Hur mycket är kvar" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div id="fig"></div><b id="knob"></b></div>
+<label class="ico" id="photoL"><span class="vh">Ta eller välj bild</span><input id="photo" type="file" accept="image/*"></label>
+</div>
+<div id="look" hidden><div id="kinds" role="group" aria-label="Form"></div><div id="dots" role="group" aria-label="Färg"></div></div>
+<input id="name" aria-label="Produktnamn" autocomplete="off" maxlength="80"><input id="brand" aria-label="Märke" placeholder="Märke" autocomplete="off" maxlength="60">
+<p id="mood"></p>
+<div id="days">
+<label class="day"><span>Köpt</span><b id="dBought"></b><input id="bought" type="date"></label>
+<label class="day"><span>Öppnad</span><b id="dOpened"></b><input id="opened" type="date"></label>
+<label class="day" id="paoL"><span>Håller</span><b id="dPao"></b><select id="pao"></select></label>
+<label class="day" id="bestL"><span>Bäst före</span><b id="dBest"></b><input id="best" type="date"></label>
+</div>
+<div id="buy"><div id="shops"></div><datalist id="shopList"></datalist><div class="pair"><button class="soft" id="shopAdd">+ Butik</button><a class="soft" id="cheap" target="_blank" rel="noopener">Hitta lägsta pris</a></div></div>
+<div class="pair" id="acts"><button class="btn" id="used">Slut</button><button class="btn" id="toss">Släng</button></div>
+<button class="btn go" id="keep">Ställ in i skåpet</button>
+</div></dialog>
+
+<dialog id="new" aria-label="Ny produkt"><div class="in">
+<div class="top"><h2>Ny produkt</h2><button class="ico" data-close aria-label="Stäng"></button></div>
+<div id="ways"><button id="wScan"></button><button id="wFind"></button><button id="wSelf"></button></div>
+<div id="cam" hidden><video id="camV" playsinline muted></video><label class="soft">Välj en bild i stället<input class="vh" id="camF" type="file" accept="image/*"></label></div>
+<form id="findF" hidden><input id="fq" type="search" placeholder="Namn eller siffrorna på streckkoden" aria-label="Sök produkt" autocomplete="off" maxlength="80" enterkeyhint="search"><button class="btn go">Sök</button></form>
+<p id="fMsg" role="status" hidden></p><div id="fList"></div>
+</div></dialog>
+
+<dialog id="trash" aria-label="Papperskorg"><div class="in"><div class="top"><h2>Papperskorgen</h2><button class="ico" data-close aria-label="Stäng"></button></div><div id="trashIn"></div></div></dialog>
+<dialog id="menu" aria-label="Meny"><div class="in"><div class="top"><h2 id="hi"></h2><button class="ico" data-close aria-label="Stäng"></button></div><button class="btn go" id="home">Lägg på hemskärmen</button>
+<ol id="steps" hidden><li>Öppna sidan i Safari på din iPhone</li><li><span>Tryck på Dela</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg><small>Finns den inte? Tryck på ••• först</small></li><li>Välj Lägg till på hemskärmen</li></ol>
+<div class="langs" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv" lang="sv">Svenska</button><button type="button" data-lang="en" lang="en">English</button></div><button class="btn" id="rename">Byt namn</button><button class="btn" id="csv">Ladda ner listan</button><button class="btn" id="out"></button></div></dialog>
+<dialog id="who" aria-labelledby="wh"><form class="in" id="whoF"><div class="langs" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv" lang="sv">Svenska</button><button type="button" data-lang="en" lang="en">English</button></div><h2 id="wh">Vad heter du?</h2><input id="myName" maxlength="30" autocomplete="given-name" aria-label="Ditt namn" required><p id="whoErr" class="bad" role="alert" hidden></p><button class="btn go">Klar</button></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Ångra</button></div>
+<script src="app.js"></script>
+</body>
+</html>

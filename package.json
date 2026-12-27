@@ -1,0 +1,14 @@
+{
+  "name": "badrumsskapet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "wrangler d1 create badrumsskapet --location weur --binding DB --update-config",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "backup": "wrangler d1 export badrumsskapet --remote --output backup.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

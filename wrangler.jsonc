@@ -1,0 +1,46 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "badrumsskapet",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	// The app's files are bundled into the Worker instead of using static assets:
+	// Cloudflare does not pass ctx.access (who is signed in) to Workers with static assets.
+	"rules": [
+		{
+			"type": "Text",
+			"globs": [
+				"**/app/*.html",
+				"**/app/*.css",
+				"**/app/*.js",
+				"**/app/*.webmanifest"
+			],
+			"fallthrough": true
+		},
+		{
+			"type": "Data",
+			"globs": [
+				"**/app/*.png",
+				"**/app/*.bin"
+			],
+			"fallthrough": true
+		}
+	],
+	// Only used by "npm run dev" on your own computer
+	"access": {
+		"dev": {
+			"aud": "local",
+			"identity": {
+				"email": "test@example.com"
+			}
+		}
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "badrumsskapet",
+			"database_id": "3db0987a-0651-4006-b776-6b8e133ad6cf"
+		}
+	]
+}
