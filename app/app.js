@@ -25,8 +25,6 @@ const EN={'Ansikte':'Face',
 'Kunde inte hämta':'Couldn\'t load',
 'Kunde inte öppna skåpet':'Couldn\'t open the cabinet',
 'okänt fel':'unknown error',
-'Gemensamt':'Shared',
-'Alla':'All',
 'Visa alla':'Show all',
 '{} att slänga':'{} to throw out',
 '{} % kvar':'{} % left',
@@ -69,7 +67,6 @@ const EN={'Ansikte':'Face',
 'Läser bilden …':'Reading the picture …',
 'Ser ingen streckkod. Prova närmare.':'Can\'t see a barcode. Try closer.',
 'Hej {}!':'Hi {}!',
-'Skåp':'Cabinet',
 'Märke':'Brand',
 'Typ':'Type',
 'Köpt':'Bought',
@@ -86,7 +83,6 @@ const EN={'Ansikte':'Face',
 'Försök igen':'Try again',
 'Meny':'Menu',
 'Lägg till produkt':'Add product',
-'Vems skåp':'Whose cabinet',
 'Produkt':'Product',
 'Stäng':'Close',
 'Ändra form och färg':'Change shape and colour',
@@ -191,19 +187,19 @@ const shopLink=(x,a)=>/^https?:\/\//i.test(a.u)?a.u:SHOPS[a.n]?google(x,SHOPS[a.
 // ---------- Data: the Worker's API, or a demo saved in this browser when the file is opened directly ----------
 const cloud=location.protocol!=='file:';
 const uuid=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
-let members=[],me=null,items=[],tab='all',onlyOld=false,undo=null,timer,pending=0,stale=false,version=0,named=true;
+let me=null,items=[],onlyOld=false,undo=null,timer,pending=0,stale=false,version=0,named=true;
 // cur is the product in the open sheet, draft means it is not in the cabinet yet, typed holds text not saved yet
 let cur=null,draft=false,typed={},wait=0;
 const sample=()=>{const t=today(),m=(n,o=0)=>{const d=day(addM(t,-n));d.setDate(d.getDate()-o);return iso(d)};
- const S=(id,cab,name,brand,kind,size,b,o,left,color,p=[])=>({id,cab,name,brand,kind,size,shelf:KINDS[kind][1],bought:b,opened:o,left,color,pao:KINDS[kind][2],best:'',photo:'',priced:b,
+ const S=(id,name,brand,kind,size,b,o,left,color,p=[])=>({id,name,brand,kind,size,shelf:KINDS[kind][1],bought:b,opened:o,left,color,pao:KINDS[kind][2],best:'',photo:'',priced:b,
   shops:['Kemikaliebutik','Nätapotek','Varuhus'].map((n,i)=>({n,p:p[i],u:''})).filter(s=>s.p)});
- return[S('s1','a','Fyllig dagkräm','Solveig','cream','50 ml',m(5),m(4),55,0,[249,215,295]),S('s2','b','C-vitaminserum','Lumen Lab','serum','30 ml',m(6),m(4,14),40,1,[0,189,235]),S('s3','a','Mild rengöring','Lumen Lab','cleanser','200 ml',m(3),m(2),70,4,[119,98]),S('s4','a','Solfluid SPF 50','Playa','sun','50 ml',m(17),m(16),35,2,[149,129]),
- S('s5','a','Volymmascara','Noor','mascara','9 ml',m(6),m(5,6),30,5,[139,0,165]),S('s6','b','Rött läppstift','Noor','lipstick','4 g',m(14),m(13),65,6,[179]),S('s7','a','Lätt foundation','Maison Fig','foundation','30 ml',m(8),m(7),15,7,[0,349,395]),S('s8','b','Fikonparfym','Maison Fig','perfume','50 ml',m(20),m(19),45,3,[0,0,845]),
- S('s9','shared','Handkräm','Solveig','hand','75 ml',m(25),m(24),60,0,[49,39.9,69]),S('s10','shared','Vårdande schampo','Tide','shampoo','250 ml',m(3),m(2,10),10,4,[79,69]),S('s11','shared','Kroppslotion','Tide','lotion','400 ml',m(4),m(3),80,3,[99]),S('s12','b','Deodorant','Playa','deo','50 ml',m(1),'',100,5,[55,48])]};
+ return[S('s1','Fyllig dagkräm','Solveig','cream','50 ml',m(5),m(4),55,0,[249,215,295]),S('s2','C-vitaminserum','Lumen Lab','serum','30 ml',m(6),m(4,14),40,1,[0,189,235]),S('s3','Mild rengöring','Lumen Lab','cleanser','200 ml',m(3),m(2),70,4,[119,98]),S('s4','Solfluid SPF 50','Playa','sun','50 ml',m(17),m(16),35,2,[149,129]),
+ S('s5','Volymmascara','Noor','mascara','9 ml',m(6),m(5,6),30,5,[139,0,165]),S('s6','Rött läppstift','Noor','lipstick','4 g',m(14),m(13),65,6,[179]),S('s7','Lätt foundation','Maison Fig','foundation','30 ml',m(8),m(7),15,7,[0,349,395]),S('s8','Fikonparfym','Maison Fig','perfume','50 ml',m(20),m(19),45,3,[0,0,845]),
+ S('s9','Handkräm','Solveig','hand','75 ml',m(25),m(24),60,0,[49,39.9,69]),S('s10','Vårdande schampo','Tide','shampoo','250 ml',m(3),m(2,10),10,4,[79,69]),S('s11','Kroppslotion','Tide','lotion','400 ml',m(4),m(3),80,3,[99]),S('s12','Deodorant','Playa','deo','50 ml',m(1),'',100,5,[55,48])]};
 
 const KEY='bathroom-app-demo';
 const local={
- async load(){members=[{id:'a',name:'Anna'},{id:'b',name:'Maja'}];me=members[0];let v;try{v=JSON.parse(localStorage.getItem(KEY))}catch{}items=Array.isArray(v)?v:sample()},
+ async load(){me={name:'Anna'};let v;try{v=JSON.parse(localStorage.getItem(KEY))}catch{}items=Array.isArray(v)?v:sample()},
  keep(){localStorage.setItem(KEY,JSON.stringify(items))},
  async put(){this.keep()},async del(){this.keep()},
  async upload(p){return p.data}};
@@ -217,9 +213,9 @@ async function call(method,path,body){
 const remote={
  async load(){
   const r=await call('GET','state'+(version?'?since='+version:''));if(r.status===204)return false;
-  const s=await r.json();version=s.version;members=s.members;named=s.named;me=members.find(m=>m.id===s.me);
-  items=s.items.map(x=>({...x.data,id:x.id,cab:x.cabinet||'shared'}))},
- put(x){const{id,cab,...data}=x;return call('PUT','items/'+id,{cabinet:cab==='shared'?null:cab,data})},
+  const s=await r.json();version=s.version;named=s.named;me={name:s.name};
+  items=s.items.map(x=>({...x.data,id:x.id}))},
+ put(x){const{id,...data}=x;return call('PUT','items/'+id,{data})},
  del(x){return call('DELETE','items/'+x.id)},
  async upload(p){const id=uuid();await call('PUT','photos/'+id,p.blob);return id}};
 const store=cloud?remote:local;
@@ -245,21 +241,17 @@ $('toast').lastChild.onclick=()=>{const f=undo;$('toast').hidden=true;f?.()};
 const get=id=>items.find(x=>x.id===id);
 
 // ---------- The cabinet ----------
-const who=id=>{const i=members.findIndex(m=>m.id===id);return i<0?{n:T('Gemensamt'),f:ic('heart'),c:'#ffb3c6'}:{n:members[i].name,f:esc([...members[i].name][0]?.toUpperCase()||'?'),c:['#ffe08a','#a3c9f7','#a6dcc4','#cbb2f2','#ffc08a'][i%5]}};
-const cabs=()=>[me.id,...members.filter(m=>m!==me).map(m=>m.id),'shared'];
 function draw(){
- const live=items.filter(x=>!x.gone&&(tab==='all'||x.cab===tab)),old=live.filter(x=>state(x).s==='toss');if(!old.length)onlyOld=false;
- $('tabs').innerHTML=[['all',{n:T('Alla'),f:ic('all'),c:'#fff'}],...cabs().map(k=>[k,who(k)])].map(([k,w])=>`<button class="who" data-t="${esc(k)}" aria-pressed="${k===tab}" style="--c:${w.c}"><i>${w.f}</i>${esc(w.n)}</button>`).join('');
+ const live=items.filter(x=>!x.gone),old=live.filter(x=>state(x).s==='toss');if(!old.length)onlyOld=false;
  $('old').hidden=!old.length;$('old').textContent=onlyOld?T('Visa alla'):T('{} att slänga',old.length);$('old').setAttribute('aria-pressed',onlyOld);
  const show=onlyOld?old:live;
  $('cab').innerHTML=SHELVES.map((n,i)=>{const l=show.filter(x=>x.shelf==i);if(onlyOld&&!l.length)return'';
-  return `<section class="row" aria-label="${T(n)}">${l.map(x=>{const s=state(x),w=who(x.cab);return `<button class="item" data-id="${esc(x.id)}" aria-label="${esc(x.name)}, ${T('{} % kvar',+x.left)}. ${s.t}">${s.s==='ok'?'':`<span class="flag ${s.s}">${s.s==='toss'?T('Släng'):T('Snart')}</span>`}${pic(x)}${tab==='all'?`<i class="mini" style="--c:${w.c}">${x.cab==='shared'?'♥':w.f}</i>`:''}<span>${esc(x.name)}</span></button>`}).join('')}${!live.length&&i===1?'<p id="hint">'+T('Tomt här! Tryck på +')+'</p>':''}</section>`}).join('');
+  return `<section class="row" aria-label="${T(n)}">${l.map(x=>{const s=state(x);return `<button class="item" data-id="${esc(x.id)}" aria-label="${esc(x.name)}, ${T('{} % kvar',+x.left)}. ${s.t}">${s.s==='ok'?'':`<span class="flag ${s.s}">${s.s==='toss'?T('Släng'):T('Snart')}</span>`}${pic(x)}<span>${esc(x.name)}</span></button>`}).join('')}${!live.length&&i===1?'<p id="hint">'+T('Tomt här! Tryck på +')+'</p>':''}</section>`}).join('');
  const g=items.filter(x=>x.gone).sort((a,b)=>a.gone.on<b.gone.on?1:-1);
  $('bin').setAttribute('aria-label',T('Papperskorgen, {} produkter',g.length));
  $('bin').innerHTML=`<svg viewBox="0 0 78 100" aria-hidden="true"><path d="M8 26h62l-7 74H15z" fill="#a3c9f7"/><rect x="3" y="16" width="72" height="13" rx="6.500" fill="#7fb0ec"/><rect x="29" y="6" width="20" height="11" rx="5" fill="#7fb0ec"/><g transform="translate(39 58)"><g fill="#5c2a48"><circle cx="-9" r="3"/><circle cx="9" r="3"/></g><path d="M-5 5q5 6 10 0" stroke="#5c2a48" stroke-width="2.500" fill="none" stroke-linecap="round"/></g></svg>${g.length?`<b>${g.length}</b>`:''}`;
  $('trashIn').innerHTML=g.map(x=>`<div class="gone">${pic(x)}<b>${esc(x.name)}</b><button class="ico" data-back="${esc(x.id)}" aria-label="${T('Lägg tillbaka {}',esc(x.name))}">${ic('back')}</button><button class="ico" data-del="${esc(x.id)}" aria-label="${T('Ta bort {} för alltid',esc(x.name))}">${ic('x')}</button></div>`).join('')||`<p>${T('Tom!')}</p>`}
 
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;onlyOld=false;draw();$('tabs').querySelector('[aria-pressed=true]').focus()}});
 $('old').onclick=()=>{onlyOld=!onlyOld;draw()};
 $('cab').addEventListener('click',e=>{const x=get(e.target.closest('[data-id]')?.dataset.id);if(x)openSheet(x)});
 $('bin').onclick=()=>$('trash').showModal();
@@ -272,7 +264,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 function openSheet(x,isNew){cur={...x,shops:x.shops.map(a=>({...a}))};draft=!!isNew;typed={};
  $('name').value=draft&&!x.name?'':x.name;$('brand').value=x.brand||'';$('look').hidden=!draft||!!x.photo;$('acts').hidden=draft;$('keep').hidden=!draft;
  paintShops();paint();if(!$('sheet').open){$('sheet').showModal();$('sheet').scrollTop=0;$('stage').focus({preventScroll:true})}}
-// Saves one change on top of the newest version, so two people do not undo each other's edits
+// Saves one change on top of the newest version, so edits from the person's other phone or tablet are kept
 function set(patch){
  if(draft){Object.assign(cur,patch);paint();return}
  const now=get(cur.id);if(!now||now.gone){$('sheet').close();toast(T('Den har redan tagits bort.'));return}
@@ -282,7 +274,6 @@ $('sheet').addEventListener('close',()=>{if(!draft&&cur&&Object.keys(typed).leng
 
 const tile=(d,none)=>{if(!d)return none;const t=day(d);return `${t.getDate()} ${t.toLocaleDateString(lang==='en'?'en-GB':'sv-SE',{month:'short'}).replace('.','')}<small>${t.getFullYear()}</small>`};
 function paint(){const x=cur,s=state(x);
- $('whose').innerHTML=cabs().map(k=>{const w=who(k);return `<button data-c="${esc(k)}" aria-pressed="${k===x.cab}" aria-label="${esc(w.n)}" style="--c:${w.c}">${w.f}</button>`}).join('');
  level();$('mood').textContent=s.t;$('mood').className=s.s;
  $('dBought').innerHTML=tile(x.bought,'+');$('dOpened').innerHTML=tile(x.opened,'+');$('dPao').innerHTML=`${+x.pao}<small>${T('månader')}</small>`;$('dBest').innerHTML=tile(x.best,'+');
  for(const k of['bought','opened','best'])if($(k)!==document.activeElement||!$(k).value)$(k).value=x[k]||'';
@@ -301,7 +292,6 @@ $('stage').addEventListener('pointerup',()=>{if(on){on=false;if(cur.left!==from)
 $('stage').addEventListener('pointercancel',()=>{if(on){on=false;cur.left=from;level()}})}
 $('stage').onkeydown=e=>{const d={ArrowUp:5,ArrowRight:5,ArrowDown:-5,ArrowLeft:-5,Home:-100,End:100}[e.key];if(d){e.preventDefault();set({left:Math.max(0,Math.min(100,cur.left+d))})}};
 
-$('whose').onclick=e=>{const b=e.target.closest('[data-c]');if(b)set({cab:b.dataset.c})};
 $('lookB').onclick=()=>{$('look').hidden=!$('look').hidden;paint()};
 $('kinds').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k)return;const at=$('kinds').scrollLeft;set({kind:k,shelf:KINDS[k][1],pao:KINDS[k][2]});$('kinds').scrollLeft=at};
 $('dots').onclick=e=>{const o=e.target.dataset.o;if(o!==undefined)set({color:+o});else if(e.target.id==='noPic')set({photo:''})};
@@ -336,7 +326,7 @@ $('used').onclick=()=>gone('used');$('toss').onclick=()=>gone('tossed');
 $('keep').onclick=async()=>{$('keep').disabled=true;const x=tidy({...cur,name:cur.name||T(KINDS[cur.kind][0])});
  const good=await put(x);$('keep').disabled=false;
  if(!good){items=items.filter(y=>y.id!==x.id);draw();return}
- if(cur.id===x.id){draft=false;$('sheet').close()}if(tab!=='all')tab=x.cab;onlyOld=false;draw();toast(T('På plats!'),()=>del(x))};
+ if(cur.id===x.id){draft=false;$('sheet').close()}onlyOld=false;draw();toast(T('På plats!'),()=>del(x))};
 
 // ---------- Pictures ----------
 const shrink=f=>new Promise((done,no)=>{const u=URL.createObjectURL(f),i=new Image();
@@ -356,7 +346,7 @@ const normal=s=>s.length===12?'0'+s:s.length===14&&s[0]==='0'?s.slice(1):s;
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('camV').srcObject=null;$('cam').hidden=true}
 $('new').addEventListener('close',()=>{seq++;stopCam()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
-const fresh=p=>{$('new').close();openSheet({id:uuid(),cab:tab==='all'?me.id:tab,name:'',brand:'',size:'',kind:'cream',shelf:0,pao:12,color:Math.floor(Math.random()*COLORS.length),left:100,bought:today(),opened:'',best:'',photo:'',priced:'',code:'',shops:[],...p},true)};
+const fresh=p=>{$('new').close();openSheet({id:uuid(),name:'',brand:'',size:'',kind:'cream',shelf:0,pao:12,color:Math.floor(Math.random()*COLORS.length),left:100,bought:today(),opened:'',best:'',photo:'',priced:'',code:'',shops:[],...p},true)};
 $('add').onclick=()=>{if(!cloud)return fresh({});seq++;found=[];$('fList').innerHTML='';$('fq').value='';$('findF').hidden=true;$('ways').hidden=false;say('');$('new').showModal()};
 $('wSelf').onclick=()=>fresh({});
 $('wFind').onclick=()=>{seq++;stopCam();say('');$('findF').hidden=false;$('fq').focus()};
@@ -375,7 +365,7 @@ async function find(q){
  if(!isCode&&q.length<2)return;
  const my=++seq,code=isCode?normal(digits):'';stopCam();
  if(isCode){
-  // Something the household has logged before beats the public database
+  // Something this person has logged before beats the public database
   const same=items.filter(x=>x.code===code),now=same.find(x=>!x.gone);
   if(now){$('new').close();openSheet(now);return toast(T('Den finns redan!'))}
   if(same.length)return pick(same.at(-1))}
@@ -416,7 +406,7 @@ $('camF').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.val
  catch{if(my===seq)say(T('Bilden gick inte att läsa.'),true)}};
 
 // ---------- Menu, name and start ----------
-$('csv').onclick=()=>{const c=s=>`"${String(s??'').replace(/"/g,'""')}"`,rows=[[T('Skåp'),T('Namn'),T('Märke'),T('Typ'),T('Köpt'),T('Öppnad'),T('Månader efter öppning'),T('Bäst före'),T('Procent kvar'),T('Butiker'),T('Borta'),T('Streckkod')],...items.map(x=>[who(x.cab).n,x.name,x.brand,T(KINDS[x.kind]?.[0]||''),x.bought,x.opened,x.pao,x.best,x.left,x.shops.map(a=>`${a.n} ${a.p||''} ${a.u}`.trim()).join(' | '),x.gone?`${x.gone.why==='used'?T('Slut'):T('Slängd')} ${x.gone.on}`:'',x.code||''])];
+$('csv').onclick=()=>{const c=s=>`"${String(s??'').replace(/"/g,'""')}"`,rows=[[T('Namn'),T('Märke'),T('Typ'),T('Köpt'),T('Öppnad'),T('Månader efter öppning'),T('Bäst före'),T('Procent kvar'),T('Butiker'),T('Borta'),T('Streckkod')],...items.map(x=>[x.name,x.brand,T(KINDS[x.kind]?.[0]||''),x.bought,x.opened,x.pao,x.best,x.left,x.shops.map(a=>`${a.n} ${a.p||''} ${a.u}`.trim()).join(' | '),x.gone?`${x.gone.why==='used'?T('Slut'):T('Slängd')} ${x.gone.on}`:'',x.code||''])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(c).join(';')).join('\r\n')],{type:'text/csv'}));a.download=`badrumsskap-${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const screen=on=>{$('app').hidden=!on;$('stop').hidden=on};
 const ask=()=>{$('menu').close();$('whoErr').hidden=true;$('myName').value=named?me.name:'';$('who').showModal()};

@@ -18,7 +18,6 @@
 <section id="stop" hidden><div><h1>Badrumsskåpet</h1><p id="stopMsg" role="alert"></p><button class="btn go" id="again">Försök igen</button></div></section>
 <main id="app" hidden>
 <header><h1>Badrumsskåpet</h1><button class="ico" id="add" aria-label="Lägg till produkt"></button><button class="ico" id="menuB" aria-label="Meny"></button></header>
-<nav id="tabs" aria-label="Vems skåp"></nav>
 <button id="old" hidden></button>
 <div class="unit"><div class="door l"><i></i></div><div class="cab" id="cab"></div><div class="door r"><i></i></div></div>
 <div class="sink">
@@ -35,8 +34,8 @@
 </main>
 
 <dialog id="sheet" aria-label="Produkt"><div class="in">
-<div class="top"><div id="whose" role="group" aria-label="Vems skåp"></div><button class="ico" data-close aria-label="Stäng"></button></div>
 <div id="stageBox">
+<button class="ico" id="shut" data-close aria-label="Stäng"></button>
 <button class="ico" id="lookB" aria-label="Ändra form och färg" aria-expanded="false"></button>
 <div id="stage" role="slider" tabindex="0" aria-label="Hur mycket är kvar" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100"><div id="fig"></div><b id="knob"></b></div>
 <label class="ico" id="photoL"><span class="vh">Ta eller välj bild</span><input id="photo" type="file" accept="image/*"></label>

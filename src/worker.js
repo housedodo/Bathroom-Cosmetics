@@ -50,7 +50,6 @@ export default {
       if (path.startsWith('/api/lookup/') && method === 'GET') return await lookup(url, env, json, reply);
       if (path.startsWith('/api/')) return await api(request, env.DB, email, url, path, method);
     } catch (e) {
-      if (/FOREIGN KEY/i.test(e.message)) return no(400, 'unknown cabinet');
       console.error(e);
       return no(500, 'server error');
     }
@@ -59,29 +58,29 @@ export default {
   },
 };
 
+// Every query below is limited to the signed-in person's own rows. Never drop "owner = ?" from one of them.
 async function api(request, db, email, url, path, method) {
-  // Whoever Access lets in is a member. The row is created at the first visit.
-  let me = await db.prepare('SELECT id, name FROM members WHERE email = ?').bind(email).first();
+  // Whoever Access lets in gets their own shelf. The row is created at the first visit.
+  const find = () => db.prepare('SELECT id, name, version FROM members WHERE email = ?').bind(email).first();
+  let me = await find();
   if (!me) {
-    await db.batch([db.prepare('INSERT OR IGNORE INTO members (id, email) VALUES (?, ?)').bind(crypto.randomUUID(), email), bump(db)]);
-    me = await db.prepare('SELECT id, name FROM members WHERE email = ?').bind(email).first();
+    await db.prepare('INSERT OR IGNORE INTO members (id, email) VALUES (?, ?)').bind(crypto.randomUUID(), email).run();
+    me = await find();
   }
+  // Goes up by one at every change, so the person's phones can ask cheaply whether anything is new
+  const bump = db.prepare('UPDATE members SET version = version + 1 WHERE id = ?').bind(me.id);
 
   if (path === '/api/state' && method === 'GET') {
     const since = url.searchParams.get('since');
-    if (since && +since === (await db.prepare('SELECT n FROM version').first('n'))) return reply(null, 204);
-    const [v, members, items] = await db.batch([
-      db.prepare('SELECT n FROM version'),
-      db.prepare("SELECT id, CASE name WHEN '' THEN substr(email, 1, instr(email, '@') - 1) ELSE name END AS name FROM members ORDER BY name"),
-      db.prepare('SELECT id, cabinet, data FROM items ORDER BY created_at, id'),
-    ]);
-    return json({ version: v.results[0].n, me: me.id, named: !!me.name, members: members.results, items: items.results.map(r => ({ ...r, data: JSON.parse(r.data) })) });
+    if (since && +since === me.version) return reply(null, 204);
+    const { results } = await db.prepare('SELECT id, data FROM items WHERE owner = ? ORDER BY created_at, id').bind(me.id).all();
+    return json({ version: me.version, name: me.name || email.split('@')[0], named: !!me.name, items: results.map(r => ({ id: r.id, data: JSON.parse(r.data) })) });
   }
 
   if (path === '/api/me' && method === 'PUT') {
     const name = String((await request.json().catch(() => null))?.name ?? '').trim();
     if (!name || name.length > 30) return no(400, 'bad name');
-    await db.batch([db.prepare('UPDATE members SET name = ? WHERE id = ?').bind(name, me.id), bump(db)]);
+    await db.batch([db.prepare('UPDATE members SET name = ? WHERE id = ?').bind(name, me.id), bump]);
     return json({});
   }
 
@@ -91,22 +90,21 @@ async function api(request, db, email, url, path, method) {
   if (kind === 'items' && method === 'PUT') {
     const text = await request.text();
     if (text.length > MAX_ITEM) return no(413, 'too large');
-    let body; try { body = JSON.parse(text); } catch {}
-    const d = body?.data, cabinet = body?.cabinet ?? null;
-    if (!d || typeof d.name !== 'string' || !d.name || !Array.isArray(d.shops) || (cabinet !== null && typeof cabinet !== 'string')) return no(400, 'bad item');
-    await db.batch([
-      db.prepare('INSERT INTO items (id, cabinet, data) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET cabinet = ?2, data = ?3').bind(id, cabinet, JSON.stringify(d)),
-      bump(db),
+    let d; try { d = JSON.parse(text)?.data; } catch {}
+    if (!d || typeof d.name !== 'string' || !d.name || !Array.isArray(d.shops)) return no(400, 'bad item');
+    const [saved] = await db.batch([
+      db.prepare('INSERT INTO items (id, owner, data) VALUES (?1, ?2, ?3) ON CONFLICT (id) DO UPDATE SET data = ?3 WHERE owner = ?2').bind(id, me.id, JSON.stringify(d)),
+      bump,
     ]);
-    return json({});
+    return saved.meta.changes ? json({}) : no(404, 'not found');
   }
   if (kind === 'items' && method === 'DELETE') {
     await db.batch([
-      db.prepare("DELETE FROM photos WHERE id = (SELECT json_extract(data, '$.photo') FROM items WHERE id = ?)").bind(id),
-      db.prepare('DELETE FROM items WHERE id = ?').bind(id),
+      db.prepare("DELETE FROM photos WHERE owner = ?2 AND id = (SELECT json_extract(data, '$.photo') FROM items WHERE id = ?1 AND owner = ?2)").bind(id, me.id),
+      db.prepare('DELETE FROM items WHERE id = ? AND owner = ?').bind(id, me.id),
       // Also clears photos that were replaced, once they are too old for Undo
-      db.prepare("DELETE FROM photos WHERE created_at < datetime('now', '-1 day') AND id NOT IN (SELECT coalesce(json_extract(data, '$.photo'), '') FROM items)"),
-      bump(db),
+      db.prepare("DELETE FROM photos WHERE owner = ?1 AND created_at < datetime('now', '-1 day') AND id NOT IN (SELECT coalesce(json_extract(data, '$.photo'), '') FROM items WHERE owner = ?1)").bind(me.id),
+      bump,
     ]);
     return json({});
   }
@@ -115,13 +113,12 @@ async function api(request, db, email, url, path, method) {
     const b = await request.arrayBuffer(), head = new Uint8Array(b, 0, Math.min(3, b.byteLength));
     if (b.byteLength > MAX_PHOTO) return no(413, 'too large');
     if (head[0] !== 0xff || head[1] !== 0xd8 || head[2] !== 0xff) return no(400, 'not a jpeg');
-    await db.prepare('INSERT INTO photos (id, data) VALUES (?, ?)').bind(id, b).run();
+    await db.prepare('INSERT INTO photos (id, owner, data) VALUES (?, ?, ?)').bind(id, me.id, b).run();
     return json({});
   }
   if (kind === 'photos' && method === 'GET') {
-    const data = await db.prepare('SELECT data FROM photos WHERE id = ?').bind(id).first('data');
+    const data = await db.prepare('SELECT data FROM photos WHERE id = ? AND owner = ?').bind(id, me.id).first('data');
     return data ? reply(new Uint8Array(data), 200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable' }) : no(404, 'not found');
   }
   return no(405, 'method not allowed');
 }
-const bump = db => db.prepare('UPDATE version SET n = n + 1');
